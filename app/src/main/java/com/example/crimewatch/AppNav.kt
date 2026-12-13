@@ -69,7 +69,9 @@ fun AppNavigation() {
             startDestination = Destination.Home.route,
             modifier = Modifier.padding(innerPadding)
         ) {
-
+            composable(Destination.Home.route) { HomeScreen() }
+            composable(Destination.Reports.route) { ReportsScreen() }
+            composable(Destination.Settings.route) { SettingsScreen() }
         }
     }
 }
