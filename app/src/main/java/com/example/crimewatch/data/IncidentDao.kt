@@ -33,4 +33,9 @@ interface IncidentDao {
     // DELETE - Room matches the row using the primary key (id)
     @Delete
     suspend fun delete(incident: Incident)
+
+    // DELETE (background cleanup) - removes every report created before the cutoff
+    // time and returns how many rows were deleted. Used by ReportCleanupWorker.
+    @Query("DELETE FROM incidents WHERE reportedAt < :cutoff")
+    suspend fun deleteOlderThan(cutoff: Long): Int
 }

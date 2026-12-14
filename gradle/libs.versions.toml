@@ -15,10 +15,12 @@ navigationCompose = "2.9.8"
 materialIconsCore = "1.7.8"
 # Room database
 room = "2.8.5"
-# KSP generates the Room database code (must match the Kotlin version)
+# KSP generates the Room database code (2.3.x supports AGP 9 built-in Kotlin)
 ksp = "2.3.6"
 # Lifecycle: ViewModel + collecting StateFlow safely in Compose
 lifecycle = "2.11.0"
+# WorkManager: scheduled background work (daily report cleanup)
+work = "2.12.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -49,6 +51,10 @@ room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
 lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
+
+# WorkManager libraries
+work-runtime = { module = "androidx.work:work-runtime", version.ref = "work" }
+work-testing = { module = "androidx.work:work-testing", version.ref = "work" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

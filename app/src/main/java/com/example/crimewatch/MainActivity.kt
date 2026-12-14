@@ -14,10 +14,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.crimewatch.ui.theme.CrimeWatchTheme
+import com.example.crimewatch.work.ReportCleanupScheduler
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Schedule the daily background cleanup (KEEP: does nothing if already scheduled)
+        ReportCleanupScheduler.scheduleDaily(applicationContext)
         // Light system bar icons, because the app is always dark
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),

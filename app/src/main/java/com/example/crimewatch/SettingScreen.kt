@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -14,9 +16,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.crimewatch.work.ReportCleanupWorker
 
+/*
+ * SETTINGS SCREEN
+ * Explains the automatic background cleanup (WorkManager) and lets the
+ * user run it immediately, showing its live status.
+ */
 @Composable
-fun SettingsScreen() {
+fun SettingsScreen(
+    cleanupStatus: String?,
+    onRunCleanupNow: () -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -45,15 +56,34 @@ fun SettingsScreen() {
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = "Coming soon",
+                    text = "Automatic cleanup",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "Settings will be added in a later update.",
+                    text = "Once a day, reports older than ${ReportCleanupWorker.RETENTION_DAYS} days " +
+                            "are deleted in the background so only recent incidents are kept.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                Button(
+                    onClick = onRunCleanupNow,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    )
+                ) {
+                    Text("Run cleanup now")
+                }
+                // Live status from WorkManager (hidden until the button is used)
+                if (cleanupStatus != null) {
+                    Text(
+                        text = cleanupStatus,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
             }
         }
     }

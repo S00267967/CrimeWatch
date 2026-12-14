@@ -5,9 +5,17 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.crimewatch.data.CrimeWatchDatabase
 import com.example.crimewatch.data.Incident
+import com.example.crimewatch.work.ReportCleanupScheduler
+import com.example.crimewatch.work.ReportCleanupWorker
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /*
@@ -37,8 +45,43 @@ class ReportsViewModel(
         loadReports()
     }
 
-    // READ: refresh the full list from Room
-    private fun loadReports() {
+    // Status of the "Run cleanup now" task, shown on the Settings screen.
+    // WorkManager reports each state change (queued, running, finished) as a Flow.
+    val cleanupStatus: StateFlow<String?> = WorkManager.getInstance(application)
+        .getWorkInfosForUniqueWorkFlow(ReportCleanupScheduler.CLEANUP_NOW)
+        .map { infos -> infos.firstOrNull() }
+        .onEach { info ->
+            // Reports may have been deleted in the background, so re-read the list
+            if (info?.state == WorkInfo.State.SUCCEEDED) loadReports()
+        }
+        .map { info -> describeCleanup(info) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    // Start the cleanup straight away (one-time work request)
+    fun runCleanupNow() {
+        ReportCleanupScheduler.runNow(getApplication())
+    }
+
+    // Turns WorkManager's state into a short message for the UI
+    private fun describeCleanup(info: WorkInfo?): String? = when (info?.state) {
+        null -> null
+        WorkInfo.State.ENQUEUED, WorkInfo.State.BLOCKED -> "Cleanup queued…"
+        WorkInfo.State.RUNNING -> "Cleaning up…"
+        WorkInfo.State.SUCCEEDED -> {
+            val count = info.outputData.getInt(ReportCleanupWorker.KEY_DELETED_COUNT, 0)
+            when (count) {
+                0 -> "Cleanup finished: no old reports to remove."
+                1 -> "Cleanup finished: removed 1 old report."
+                else -> "Cleanup finished: removed $count old reports."
+            }
+        }
+        WorkInfo.State.FAILED -> "Cleanup failed. Try again later."
+        WorkInfo.State.CANCELLED -> "Cleanup cancelled."
+    }
+
+    // READ: refresh the full list from Room.
+    // Public so screens can re-read after the daily background cleanup may have run.
+    fun loadReports() {
         viewModelScope.launch {
             _reports.value = incidentDao.getAllIncidents()
         }

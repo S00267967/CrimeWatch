@@ -13,6 +13,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -55,6 +56,7 @@ fun AppNavigation() {
     // One ViewModel shared by every screen (scoped to the activity, survives rotation)
     val reportsViewModel: ReportsViewModel = viewModel()
     val reports by reportsViewModel.reports.collectAsStateWithLifecycle()
+    val cleanupStatus by reportsViewModel.cleanupStatus.collectAsStateWithLifecycle()
 
     // Only show the bottom bar on the three top-level screens
     val showBottomBar = Destination.entries.any { it.route == currentRoute }
@@ -97,6 +99,8 @@ fun AppNavigation() {
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(Destination.Home.route) {
+                // Re-read in case the daily background cleanup removed old reports
+                LaunchedEffect(Unit) { reportsViewModel.loadReports() }
                 HomeScreen(
                     reportCount = reports.size,
                     onReportIncident = { navController.navigate(ReportRoutes.edit()) }
@@ -104,6 +108,7 @@ fun AppNavigation() {
             }
 
             composable(Destination.Reports.route) {
+                LaunchedEffect(Unit) { reportsViewModel.loadReports() }
                 ReportsScreen(
                     reports = reports,
                     onReportClick = { id -> navController.navigate(ReportRoutes.detail(id)) },
@@ -111,7 +116,12 @@ fun AppNavigation() {
                 )
             }
 
-            composable(Destination.Settings.route) { SettingsScreen() }
+            composable(Destination.Settings.route) {
+                SettingsScreen(
+                    cleanupStatus = cleanupStatus,
+                    onRunCleanupNow = { reportsViewModel.runCleanupNow() }
+                )
+            }
 
             // Detail: READ one report + DELETE
             composable(
