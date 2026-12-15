@@ -34,6 +34,11 @@ interface IncidentDao {
     @Delete
     suspend fun delete(incident: Incident)
 
+    // READ (background cleanup) - the reports about to be removed, so their
+    // photo files can be deleted first
+    @Query("SELECT * FROM incidents WHERE reportedAt < :cutoff")
+    suspend fun getIncidentsOlderThan(cutoff: Long): List<Incident>
+
     // DELETE (background cleanup) - removes every report created before the cutoff
     // time and returns how many rows were deleted. Used by ReportCleanupWorker.
     @Query("DELETE FROM incidents WHERE reportedAt < :cutoff")

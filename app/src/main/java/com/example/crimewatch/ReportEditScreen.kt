@@ -1,5 +1,6 @@
 package com.example.crimewatch
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -83,10 +84,20 @@ fun ReportEditScreen(
     val pendingPhoto by viewModel.pendingPhotoPath.collectAsStateWithLifecycle()
     LaunchedEffect(pendingPhoto) {
         pendingPhoto?.let { newPath ->
+            // Retake: the previous photo is thrown away if it was never saved
+            viewModel.discardUnsavedPhoto(photoPath, existing?.photoPath)
             photoPath = newPath
             viewModel.consumePendingPhoto()
         }
     }
+
+    // Leaving without saving: delete any photo taken during this visit
+    val cancelForm = {
+        viewModel.discardUnsavedPhoto(photoPath, existing?.photoPath)
+        onCancel()
+    }
+    // The phone's Back gesture counts as Cancel too
+    BackHandler(onBack = cancelForm)
 
     // Only show validation errors after the user has tried to save
     var showErrors by rememberSaveable { mutableStateOf(false) }
@@ -100,7 +111,7 @@ fun ReportEditScreen(
                 title = { Text(if (isNew) "New report" else "Edit report") },
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 navigationIcon = {
-                    IconButton(onClick = onCancel) {
+                    IconButton(onClick = cancelForm) {
                         Icon(Icons.Filled.Close, contentDescription = "Cancel")
                     }
                 },
@@ -214,7 +225,10 @@ fun ReportEditScreen(
                             modifier = Modifier.weight(1f)
                         ) { Text("Retake") }
                         TextButton(
-                            onClick = { photoPath = null },
+                            onClick = {
+                                viewModel.discardUnsavedPhoto(photoPath, existing?.photoPath)
+                                photoPath = null
+                            },
                             modifier = Modifier.weight(1f)
                         ) { Text("Remove photo", color = MaterialTheme.colorScheme.error) }
                     }
@@ -227,7 +241,7 @@ fun ReportEditScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 OutlinedButton(
-                    onClick = onCancel,
+                    onClick = cancelForm,
                     modifier = Modifier.weight(1f)
                 ) { Text("Cancel") }
 

@@ -5,6 +5,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.example.crimewatch.data.CrimeWatchDatabase
+import java.io.File
 import java.util.concurrent.TimeUnit
 
 /*
@@ -24,6 +25,12 @@ class ReportCleanupWorker(
         return try {
             val dao = CrimeWatchDatabase.getDatabase(applicationContext).incidentDao()
             val cutoff = cutoffMillis(System.currentTimeMillis())
+
+            // Delete the photo files of the old reports first...
+            dao.getIncidentsOlderThan(cutoff).forEach { report ->
+                report.photoPath?.let { File(it).delete() }
+            }
+            // ...then the reports themselves
             val deleted = dao.deleteOlderThan(cutoff)
 
             // Output data lets the Settings screen show how many reports were removed

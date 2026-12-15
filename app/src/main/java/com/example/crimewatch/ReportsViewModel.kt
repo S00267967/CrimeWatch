@@ -114,6 +114,14 @@ class ReportsViewModel(
         _pendingPhotoPath.value = null
     }
 
+    // Deletes a photo that was taken on the form but never saved to a report
+    // (retaken, removed, or the form was cancelled), so it doesn't waste storage
+    fun discardUnsavedPhoto(photoPath: String?, savedPhotoPath: String?) {
+        if (photoPath != null && photoPath != savedPhotoPath) {
+            deletePhotoFile(photoPath)
+        }
+    }
+
     // CREATE or UPDATE: existing == null means a new report
     fun saveReport(
         existing: Incident?,
