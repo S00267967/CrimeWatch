@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <style name="Theme.CrimeWatch" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Window theme shown while the app launches (light mode).
+         The background matches the Compose light background so there is no white/dark flash. -->
+    <style name="Theme.CrimeWatch" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/cw_background</item>
+    </style>
 </resources>

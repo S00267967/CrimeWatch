@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark mode version of the launch window theme -->
+    <style name="Theme.CrimeWatch" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/cw_background</item>
+    </style>
+</resources>

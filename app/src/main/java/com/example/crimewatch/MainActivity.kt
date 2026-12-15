@@ -1,9 +1,7 @@
 package com.example.crimewatch
 
-import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,11 +19,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Schedule the daily background cleanup (KEEP: does nothing if already scheduled)
         ReportCleanupScheduler.scheduleDaily(applicationContext)
-        // Light system bar icons, because the app is always dark
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
-        )
+        // Draw behind the system bars; their icons switch between dark and light
+        // automatically to match the device's light/dark setting
+        enableEdgeToEdge()
         setContent {
             CrimeWatchTheme {
                 AppNavigation()

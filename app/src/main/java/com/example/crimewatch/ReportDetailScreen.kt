@@ -99,7 +99,7 @@ fun ReportDetailScreen(
                 Text(
                     text = report.category.uppercase(),
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.tertiary // category label: readable red in both themes
                 )
                 Text(
                     text = report.title,

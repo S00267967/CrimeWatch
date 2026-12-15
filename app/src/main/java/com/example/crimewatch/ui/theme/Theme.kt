@@ -1,54 +1,69 @@
 package com.example.crimewatch.ui.theme
 
-import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
-)
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+    primary = SafetyRed,
+    onPrimary = White,
+    secondary = Slate,
+    onSecondary = White,
+    secondaryContainer = MistDark,
+    onSecondaryContainer = Navy,
+    tertiary = SafetyRed,
+    onTertiary = White,
+    background = Mist,
+    onBackground = Navy,
+    surface = White,
+    onSurface = Navy,
+    surfaceVariant = MistDark,
+    onSurfaceVariant = GreyDark,
+    outline = OutlineLight,
+    // Container tones used by dialogs, menus and chips
+    surfaceContainerLowest = White,
+    surfaceContainerLow = Color(0xFFF9FAFB),
+    surfaceContainer = Color(0xFFF1F3F5),
+    surfaceContainerHigh = Color(0xFFECEFF2),
+    surfaceContainerHighest = Color(0xFFE5E8EC)
+)
 
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+private val DarkColorScheme = darkColorScheme(
+    primary = SafetyRed,
+    onPrimary = White,
+    secondary = Grey,
+    onSecondary = Navy,
+    secondaryContainer = SlateLight,
+    onSecondaryContainer = White,
+    tertiary = RedOnDark,
+    onTertiary = Navy,
+    background = Navy,
+    onBackground = White,
+    surface = Slate,
+    onSurface = White,
+    surfaceVariant = SlateLight,
+    onSurfaceVariant = Grey,
+    outline = OutlineDark,
+    surfaceContainerLowest = Color(0xFF10161E),
+    surfaceContainerLow = Color(0xFF1B2430),
+    surfaceContainer = Slate,
+    surfaceContainerHigh = Color(0xFF2A3646),
+    surfaceContainerHighest = Color(0xFF334052)
 )
 
 @Composable
 fun CrimeWatchTheme(
+    // Follows the device's light/dark setting
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
+    // Dynamic (wallpaper) colour is deliberately not used,
+    // so the CrimeWatch palette looks the same on every device
+    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
 
     MaterialTheme(
         colorScheme = colorScheme,
