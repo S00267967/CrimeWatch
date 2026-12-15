@@ -16,7 +16,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import android.hardware.Sensor
+import com.example.crimewatch.sensors.SensorRules
+import com.example.crimewatch.sensors.hasSensor
+import com.example.crimewatch.sensors.rememberGForce
+import com.example.crimewatch.sensors.rememberLightLevel
 import com.example.crimewatch.work.ReportCleanupWorker
+import java.util.Locale
 
 /*
  * SETTINGS SCREEN
@@ -45,6 +51,78 @@ fun SettingsScreen(
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        // Sensors: live readings and what each one does in the app
+        val lux = rememberLightLevel()
+        val gForce = rememberGForce()
+        val hasLight = hasSensor(Sensor.TYPE_LIGHT)
+        val hasAccelerometer = hasSensor(Sensor.TYPE_ACCELEROMETER)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            )
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = "Sensors",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = when {
+                        !hasLight -> "Light sensor: not available on this device"
+                        lux == null -> "Light sensor: waiting for a reading…"
+                        else -> "Light: ${lux.toInt()} lux" +
+                                if (SensorRules.isLowLight(lux)) " (low light, camera flash turns on)" else " (normal)"
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = when {
+                        !hasAccelerometer -> "Accelerometer: not available on this device"
+                        gForce == null -> "Accelerometer: waiting for a reading…"
+                        else -> "Movement: " + String.format(Locale.UK, "%.2f", gForce) + " g"
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = "Shake the phone on Home, Reports or Settings to start a new report.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        // Appearance: the theme follows the device setting
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            )
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = "Appearance",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = "CrimeWatch uses light or dark mode to match your device. " +
+                            "Change it in your phone's Display settings.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(

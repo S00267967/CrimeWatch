@@ -27,6 +27,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.crimewatch.camera.CameraScreen
+import com.example.crimewatch.sensors.ShakeListener
 
 // Top-level destinations shown in the bottom navigation bar
 enum class Destination(val route: String, val label: String, val icon: ImageVector) {
@@ -64,6 +65,13 @@ fun AppNavigation() {
 
     // Only show the bottom bar on the three top-level screens
     val showBottomBar = Destination.entries.any { it.route == currentRoute }
+
+    // ACCELEROMETER: shaking the phone on a main screen starts a new report.
+    // Only active on Home, Reports and Settings, so a shake can't
+    // interrupt someone filling in a form or taking a photo.
+    if (showBottomBar) {
+        ShakeListener(onShake = { navController.navigate(ReportRoutes.edit()) })
+    }
 
     Scaffold(
         bottomBar = {

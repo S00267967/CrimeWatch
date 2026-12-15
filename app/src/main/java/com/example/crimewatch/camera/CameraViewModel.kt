@@ -51,6 +51,15 @@ class CameraViewModel : ViewModel() {
         .build()
 
     /*
+     * LIGHT SENSOR EFFECT: turns the flash on for low-light photos.
+     * (Ignored by CameraX on cameras without a flash unit.)
+     */
+    fun setLowLightFlash(lowLight: Boolean) {
+        imageCaptureUseCase.flashMode =
+            if (lowLight) ImageCapture.FLASH_MODE_ON else ImageCapture.FLASH_MODE_OFF
+    }
+
+    /*
      * Connects both use cases to the back camera for as long as the screen is
      * visible. awaitCancellation() keeps the camera open until the screen
      * leaves, then the finally block releases it.

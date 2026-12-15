@@ -52,6 +52,8 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.crimewatch.sensors.SensorRules
+import com.example.crimewatch.sensors.rememberLightLevel
 import android.content.res.Configuration
 
 /*
@@ -135,6 +137,11 @@ private fun CameraPreviewContent(
     val isCapturing by viewModel.isCapturing.collectAsStateWithLifecycle()
     val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
 
+    // LIGHT SENSOR: in a dark scene, switch the flash on automatically
+    val lux = rememberLightLevel()
+    val isLowLight = lux != null && SensorRules.isLowLight(lux)
+    LaunchedEffect(isLowLight) { viewModel.setLowLightFlash(isLowLight) }
+
     // Start the camera; it stops automatically when this screen leaves
     LaunchedEffect(lifecycleOwner) {
         viewModel.bindToCamera(context.applicationContext, lifecycleOwner)
@@ -168,6 +175,20 @@ private fun CameraPreviewContent(
             )
         ) {
             Icon(Icons.Filled.Close, contentDescription = "Close camera")
+        }
+
+        // Low-light notice from the light sensor
+        if (isLowLight) {
+            Text(
+                text = "Low light: flash on",
+                color = MaterialTheme.colorScheme.onPrimary,
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(16.dp)
+                    .background(MaterialTheme.colorScheme.primary, MaterialTheme.shapes.small)
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+            )
         }
 
         // Error message, if the camera or capture failed
