@@ -18,7 +18,10 @@ data class Incident(
     // Free-text location for now (e.g. "Main Street car park")
     val location: String,
     // When the report was first created, stored as epoch milliseconds
-    val reportedAt: Long = System.currentTimeMillis()
+    val reportedAt: Long = System.currentTimeMillis(),
+    // Full path of the photo taken with CameraX, or null if the report has no photo.
+    // The image file itself lives in the app's private storage (filesDir/photos).
+    val photoPath: String? = null
 )
 
 /*
@@ -35,3 +38,4 @@ object IncidentCategories {
         "Other"
     )
 }
+

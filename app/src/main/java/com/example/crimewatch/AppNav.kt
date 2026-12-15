@@ -26,6 +26,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.crimewatch.camera.CameraScreen
 
 // Top-level destinations shown in the bottom navigation bar
 enum class Destination(val route: String, val label: String, val icon: ImageVector) {
@@ -45,6 +46,9 @@ object ReportRoutes {
     // Optional argument: no id (or -1) means "create a new report"
     const val EDIT = "report_edit?$ARG_REPORT_ID={$ARG_REPORT_ID}"
     fun edit(id: Int = NEW_REPORT_ID) = "report_edit?$ARG_REPORT_ID=$id"
+
+    // Camera screen, opened from the report form (no arguments needed)
+    const val CAMERA = "camera"
 }
 
 @Composable
@@ -152,7 +156,19 @@ fun AppNavigation() {
                     viewModel = reportsViewModel,
                     // Cancel and Save both return to whichever screen opened the form
                     onCancel = { navController.popBackStack() },
-                    onSaved = { navController.popBackStack() }
+                    onSaved = { navController.popBackStack() },
+                    onAddPhoto = { navController.navigate(ReportRoutes.CAMERA) }
+                )
+            }
+
+            // Camera: take a photo, hand its path to the form, go back
+            composable(ReportRoutes.CAMERA) {
+                CameraScreen(
+                    onPhotoTaken = { path ->
+                        reportsViewModel.setPendingPhoto(path)
+                        navController.popBackStack()
+                    },
+                    onClose = { navController.popBackStack() }
                 )
             }
         }

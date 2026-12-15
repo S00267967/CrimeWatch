@@ -10,8 +10,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import coil3.compose.AsyncImage
+import java.io.File
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -50,7 +57,8 @@ fun ReportEditScreen(
     reportId: Int,
     viewModel: ReportsViewModel,
     onCancel: () -> Unit,
-    onSaved: () -> Unit
+    onSaved: () -> Unit,
+    onAddPhoto: () -> Unit
 ) {
     val isNew = reportId == NEW_REPORT_ID
 
@@ -68,6 +76,17 @@ fun ReportEditScreen(
     var category by rememberSaveable(existing?.id) { mutableStateOf(existing?.category ?: "") }
     var location by rememberSaveable(existing?.id) { mutableStateOf(existing?.location ?: "") }
     var description by rememberSaveable(existing?.id) { mutableStateOf(existing?.description ?: "") }
+    // Path of the report's photo (null = no photo)
+    var photoPath by rememberSaveable(existing?.id) { mutableStateOf(existing?.photoPath) }
+
+    // When the Camera screen returns a new photo, show it on the form
+    val pendingPhoto by viewModel.pendingPhotoPath.collectAsStateWithLifecycle()
+    LaunchedEffect(pendingPhoto) {
+        pendingPhoto?.let { newPath ->
+            photoPath = newPath
+            viewModel.consumePendingPhoto()
+        }
+    }
 
     // Only show validation errors after the user has tried to save
     var showErrors by rememberSaveable { mutableStateOf(false) }
@@ -159,6 +178,49 @@ fun ReportEditScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
+            // PHOTO: preview of the CameraX photo, or a button to take one
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "Photo",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                val currentPhoto = photoPath
+                if (currentPhoto == null) {
+                    OutlinedButton(
+                        onClick = onAddPhoto,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Filled.Add, contentDescription = null)
+                        Text("  Add photo")
+                    }
+                } else {
+                    // Coil loads the saved JPEG file and shows it the right way up
+                    AsyncImage(
+                        model = File(currentPhoto),
+                        contentDescription = "Photo attached to this report",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(4f / 3f)
+                            .clip(MaterialTheme.shapes.medium)
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = onAddPhoto,
+                            modifier = Modifier.weight(1f)
+                        ) { Text("Retake") }
+                        TextButton(
+                            onClick = { photoPath = null },
+                            modifier = Modifier.weight(1f)
+                        ) { Text("Remove photo", color = MaterialTheme.colorScheme.error) }
+                    }
+                }
+            }
+
             // Cancel and Save actions
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -174,7 +236,7 @@ fun ReportEditScreen(
                         if (titleError || categoryError) {
                             showErrors = true
                         } else {
-                            viewModel.saveReport(existing, title, category, description, location)
+                            viewModel.saveReport(existing, title, category, description, location, photoPath)
                             onSaved()
                         }
                     },

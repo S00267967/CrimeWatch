@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.io.File
 
 /*
  * REPORTS VIEWMODEL (the ViewModel part of MVVM)
@@ -39,6 +40,10 @@ class ReportsViewModel(
     // The single report currently being viewed or edited
     private val _selectedReport = MutableStateFlow<Incident?>(null)
     val selectedReport: StateFlow<Incident?> = _selectedReport.asStateFlow()
+
+    // A photo just taken on the Camera screen, waiting to be picked up by the report form
+    private val _pendingPhotoPath = MutableStateFlow<String?>(null)
+    val pendingPhotoPath: StateFlow<String?> = _pendingPhotoPath.asStateFlow()
 
     // Step 3: load saved reports as soon as the ViewModel is created
     init {
@@ -99,13 +104,24 @@ class ReportsViewModel(
         _selectedReport.value = null
     }
 
+    // Called by the Camera screen after a photo is saved
+    fun setPendingPhoto(photoPath: String) {
+        _pendingPhotoPath.value = photoPath
+    }
+
+    // Called by the report form once it has taken the new photo
+    fun consumePendingPhoto() {
+        _pendingPhotoPath.value = null
+    }
+
     // CREATE or UPDATE: existing == null means a new report
     fun saveReport(
         existing: Incident?,
         title: String,
         category: String,
         description: String,
-        location: String
+        location: String,
+        photoPath: String?
     ) {
         // Remove spaces from the start and end of every field
         val cleanTitle = title.trim()
@@ -119,7 +135,8 @@ class ReportsViewModel(
                         title = cleanTitle,
                         category = category,
                         description = description.trim(),
-                        location = location.trim()
+                        location = location.trim(),
+                        photoPath = photoPath
                     )
                 )
             } else {
@@ -128,9 +145,14 @@ class ReportsViewModel(
                     title = cleanTitle,
                     category = category,
                     description = description.trim(),
-                    location = location.trim()
+                    location = location.trim(),
+                    photoPath = photoPath
                 )
                 incidentDao.update(updated)
+                // The photo was replaced or removed: delete the old file
+                if (existing.photoPath != null && existing.photoPath != photoPath) {
+                    deletePhotoFile(existing.photoPath)
+                }
                 _selectedReport.value = updated
             }
             // Re-read so every screen shows the latest data
@@ -142,8 +164,15 @@ class ReportsViewModel(
     fun deleteReport(incident: Incident) {
         viewModelScope.launch {
             incidentDao.delete(incident)
+            // Remove the report's photo from storage as well
+            incident.photoPath?.let { deletePhotoFile(it) }
             _selectedReport.value = null
             _reports.value = incidentDao.getAllIncidents()
         }
+    }
+
+    // Deletes a photo file from the app's private storage
+    private fun deletePhotoFile(path: String) {
+        File(path).delete()
     }
 }

@@ -12,7 +12,7 @@ import androidx.room.RoomDatabase
  */
 @Database(
     entities = [Incident::class],
-    version = 1,          // first version of the database
+    version = 2,          // 2: added the photoPath column for CameraX photos
     exportSchema = false
 )
 abstract class CrimeWatchDatabase : RoomDatabase() {

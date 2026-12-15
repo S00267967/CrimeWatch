@@ -62,6 +62,15 @@ dependencies {
 
     // WorkManager: runs the report cleanup task in the background
     implementation(libs.work.runtime)
+
+    // CameraX: camera hardware (camera2), lifecycle binding and the Compose viewfinder
+    implementation(libs.camera.core)
+    implementation(libs.camera.camera2)
+    implementation(libs.camera.lifecycle)
+    implementation(libs.camera.compose)
+
+    // Coil: shows the saved photo files in Compose
+    implementation(libs.coil.compose)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
