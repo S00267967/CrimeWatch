@@ -1,6 +1,8 @@
 package com.example.crimewatch
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -35,7 +37,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
@@ -66,6 +70,10 @@ fun ReportDetailScreen(
 
     // Saved so the dialog stays open after rotation
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
+
+    // LANDSCAPE: photo and details sit side by side instead of stacking
+    val isLandscape =
+        LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -101,61 +109,78 @@ fun ReportDetailScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
-                Text(
-                    text = report.category.uppercase(),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.tertiary // category label: readable red in both themes
-                )
-                Text(
-                    text = report.title,
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-                Text(
-                    text = "Reported ${formatReportDate(report.reportedAt)}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                val photoPath = report.photoPath
 
-                // Full-width photo taken with CameraX, if there is one
-                report.photoPath?.let { path ->
-                    AsyncImage(
-                        model = File(path),
-                        contentDescription = "Photo attached to this report",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .aspectRatio(4f / 3f)
-                            .clip(MaterialTheme.shapes.medium)
+                // Title block: category, title and date
+                val headerSection: @Composable ColumnScope.() -> Unit = {
+                    Text(
+                        text = report.category.uppercase(),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.tertiary // category label: readable red in both themes
+                    )
+                    Text(
+                        text = report.title,
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    Text(
+                        text = "Reported ${formatReportDate(report.reportedAt)}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
-                DetailCard(label = "Location", value = report.location.ifBlank { "Not provided" })
-                DetailCard(label = "Description", value = report.description.ifBlank { "No description" })
+                // Location, description and the Edit / Delete buttons
+                val infoSection: @Composable ColumnScope.() -> Unit = {
+                    DetailCard(label = "Location", value = report.location.ifBlank { "Not provided" })
+                    DetailCard(label = "Description", value = report.description.ifBlank { "No description" })
 
-                // Edit and Delete actions
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    OutlinedButton(
-                        onClick = { showDeleteDialog = true },
-                        modifier = Modifier.weight(1f)
+                    // Edit and Delete actions
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Icon(Icons.Filled.Delete, contentDescription = null)
-                        Text("  Delete")
+                        OutlinedButton(
+                            onClick = { showDeleteDialog = true },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(Icons.Filled.Delete, contentDescription = null)
+                            Text("  Delete")
+                        }
+                        Button(
+                            onClick = { onEdit(report.id) },
+                            modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            )
+                        ) {
+                            Icon(Icons.Filled.Edit, contentDescription = null)
+                            Text("  Edit")
+                        }
                     }
-                    Button(
-                        onClick = { onEdit(report.id) },
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary
-                        )
+                }
+
+                if (isLandscape && photoPath != null) {
+                    // LANDSCAPE with a photo: photo on the left, details on the right
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(24.dp),
+                        verticalAlignment = Alignment.Top
                     ) {
-                        Icon(Icons.Filled.Edit, contentDescription = null)
-                        Text("  Edit")
+                        ReportPhoto(path = photoPath, modifier = Modifier.weight(1f))
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            headerSection()
+                            infoSection()
+                        }
                     }
+                } else {
+                    // PORTRAIT (or no photo): one column
+                    headerSection()
+                    photoPath?.let { ReportPhoto(path = it, modifier = Modifier.fillMaxWidth()) }
+                    infoSection()
                 }
             }
         }
@@ -206,4 +231,17 @@ private fun DetailCard(label: String, value: String) {
             )
         }
     }
+}
+
+// The report's CameraX photo, cropped to a 4:3 frame
+@Composable
+private fun ReportPhoto(path: String, modifier: Modifier = Modifier) {
+    AsyncImage(
+        model = File(path),
+        contentDescription = "Photo attached to this report",
+        contentScale = ContentScale.Crop,
+        modifier = modifier
+            .aspectRatio(4f / 3f)
+            .clip(MaterialTheme.shapes.medium)
+    )
 }

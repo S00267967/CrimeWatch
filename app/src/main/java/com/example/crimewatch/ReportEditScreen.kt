@@ -1,6 +1,10 @@
 package com.example.crimewatch
 
+import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -123,15 +127,13 @@ fun ReportEditScreen(
             )
         }
     ) { innerPadding ->
-        // Scrollable so every field and button stays reachable in landscape
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
+        // LANDSCAPE: the form splits into two columns (details | photo + buttons)
+        // instead of stretching one tall portrait column across a wide screen
+        val isLandscape =
+            LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+        // Part 1: the text fields and category chips
+        val detailsSection: @Composable ColumnScope.() -> Unit = {
             OutlinedTextField(
                 value = title,
                 onValueChange = { title = it },
@@ -189,6 +191,10 @@ fun ReportEditScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
+        }
+
+        // Part 2: the photo and the Cancel / Save buttons
+        val photoAndActionsSection: @Composable ColumnScope.() -> Unit = {
             // PHOTO: preview of the CameraX photo, or a button to take one
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
@@ -262,6 +268,36 @@ fun ReportEditScreen(
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     )
                 ) { Text(if (isNew) "Save report" else "Save changes") }
+            }
+        }
+
+        // Scrollable so every field and button stays reachable on small screens
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            if (isLandscape) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(24.dp),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) { detailsSection() }
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) { photoAndActionsSection() }
+                }
+            } else {
+                // PORTRAIT: one column, same order as before
+                detailsSection()
+                photoAndActionsSection()
             }
         }
     }

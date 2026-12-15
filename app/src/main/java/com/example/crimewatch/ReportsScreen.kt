@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Card
@@ -56,22 +58,27 @@ fun ReportsScreen(
             )
         }
     ) { innerPadding ->
-        LazyColumn(
+        // A grid that fits as many 300dp-wide columns as the screen allows:
+        // 1 column in portrait, 2 side by side in landscape
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(minSize = 300.dp),
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
             // Extra bottom padding so the last card is not hidden behind the button
             contentPadding = PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 96.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            item {
+            // Headings and the empty message span the full width of the grid
+            item(span = { GridItemSpan(maxLineSpan) }) {
                 Text(
                     text = "Reports",
                     style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.onBackground
                 )
             }
-            item {
+            item(span = { GridItemSpan(maxLineSpan) }) {
                 Text(
                     text = "Incident reports",
                     style = MaterialTheme.typography.bodyLarge,
@@ -81,7 +88,7 @@ fun ReportsScreen(
 
             if (reports.isEmpty()) {
                 // Empty state shown before the first report is saved
-                item {
+                item(span = { GridItemSpan(maxLineSpan) }) {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(
